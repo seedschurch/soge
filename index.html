@@ -28,6 +28,7 @@
                background:var(--green); color:#fff; text-decoration:none; }
   footer { text-align:center; padding:20px; font-size:13px; color:#6b776e; }
 .logo { width:120px; height:120px; object-fit:contain; background:#fff; border-radius:16px; padding:10px; margin-bottom:12px; }
+  #intro div { margin-bottom:14px; }
 </style>
 </head>
 <body>
@@ -76,7 +77,15 @@ const $ = id => document.getElementById(id);
 function render(d) {
   document.title = $('title').textContent = d['앱 제목'];
   $('footer').textContent = '© ' + d['앱 제목'];
-  $('intro').textContent = d['교회소개'];
+    $('intro').replaceChildren(...d['교회소개']
+    .replace(/([.!?])\s+/g, '$1\n')
+    .split('\n')
+    .filter(s => s.trim())
+    .map(s => {
+      const line = document.createElement('div');
+      line.textContent = s;
+      return line;
+    }));
 
   $('worshipList').replaceChildren(...d['예배안내'].split('\n').filter(s => s.trim()).map(line => {
     const box = document.createElement('div');
