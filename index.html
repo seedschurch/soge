@@ -27,12 +27,13 @@
   .buttons a { flex:1; text-align:center; padding:10px; border-radius:8px;
                background:var(--green); color:#fff; text-decoration:none; }
   footer { text-align:center; padding:20px; font-size:13px; color:#6b776e; }
+.logo { width:120px; height:120px; object-fit:contain; background:#fff; border-radius:16px; padding:10px; margin-bottom:12px; }
 </style>
 </head>
 <body>
 
 <header>
-  <div class="icon">🌱</div>
+  <img class="logo" src="logo.png" alt="한국기독교장로회 로고" onerror="this.outerHTML='<div class=icon>🌱</div>'">
   <h1 id="title"></h1>
 </header>
 
