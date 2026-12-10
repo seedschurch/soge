@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한국기독교장로회 씨앗교회</title>
+<style>
+  :root { --green:#2f6b45; --light:#eef5ea; --text:#26312a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;
+         background:var(--light); color:var(--text); line-height:1.8; word-break:keep-all; }
+  header { background:var(--green); color:#fff; text-align:center; padding:56px 20px 44px; }
+  header .icon { font-size:44px; }
+  header h1 { font-size:clamp(22px,6vw,34px); line-height:1.4; }
+  nav { position:sticky; top:0; background:#fff; display:flex; justify-content:center;
+        box-shadow:0 2px 6px rgba(0,0,0,.08); }
+  nav a { flex:1; max-width:160px; text-align:center; padding:12px 4px;
+          color:var(--green); text-decoration:none; font-weight:bold; }
+  main { max-width:720px; margin:0 auto; padding:20px 16px; }
+  section { background:#fff; border-radius:14px; padding:24px; margin-bottom:18px; scroll-margin-top:60px; }
+  h2 { color:var(--green); font-size:21px; margin-bottom:12px; }
+  .worship { border-left:4px solid var(--green); padding:6px 14px; margin-bottom:14px; }
+  .worship strong { display:block; color:var(--green); }
+  iframe { width:100%; height:280px; border:0; border-radius:10px; margin-top:12px; }
+  .buttons { display:flex; gap:10px; margin-top:12px; }
+  .buttons a { flex:1; text-align:center; padding:10px; border-radius:8px;
+               background:var(--green); color:#fff; text-decoration:none; }
+  footer { text-align:center; padding:20px; font-size:13px; color:#6b776e; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="icon">🌱</div>
+  <h1 id="title"></h1>
+</header>
+
+<nav>
+  <a href="#about">교회소개</a>
+  <a href="#worship">예배안내</a>
+  <a href="#location">오시는 길</a>
+</nav>
+
+<main>
+  <section id="about"><h2>교회소개</h2><p id="intro"></p></section>
+  <section id="worship"><h2>예배안내</h2><div id="worshipList"></div></section>
+  <section id="location">
+    <h2>오시는 길</h2>
+    <p id="address"></p>
+    <iframe id="map" title="교회 지도" loading="lazy"></iframe>
+    <div class="buttons">
+      <a id="naver" target="_blank" rel="noopener">네이버 지도</a>
+      <a id="kakao" target="_blank" rel="noopener">카카오맵</a>
+    </div>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+
+<script>
+// ★ 아래 따옴표 안에 Apps Script 웹 앱 URL(/exec 로 끝남)을 붙여넣으세요.
+const API_URL = '';
+
+// 시트를 불러오기 전(또는 실패했을 때) 보여줄 기본 내용
+const DEFAULT_DATA = {
+  '앱 제목': '한국기독교장로회 씨앗교회',
+  '교회소개': '씨앗교회는 한국기독교장로회 부산노회에 소속된 건전한 교회로서 하나님의 말씀 따라 삶을 함께 살아내는 생활신앙공동체입니다. 함께 웃고 함께 울며 예수님의 사랑을 실천하는 사랑과 나눔의 공동체 입니다. 하나님의 선교에 참여하며 이 땅에서 하나님 나라를 이루어가는 선교공동체입니다.',
+  '예배안내': '주일공동예배 : 오전 11시에 온세대가 함께 예배를 드립니다.\n수요성경공부 : 매주 수요일 저녁 8시 성경을 함께 공부합니다.\n매일 새벽 : 각자 삶의 자리에서 개인 경건생활을 갖습니다.',
+  '오시는 길': '경남 통영시 용남면 180번지'
+};
+
+const $ = id => document.getElementById(id);
+
+function render(d) {
+  document.title = $('title').textContent = d['앱 제목'];
+  $('footer').textContent = '© ' + d['앱 제목'];
+  $('intro').textContent = d['교회소개'];
+
+  $('worshipList').replaceChildren(...d['예배안내'].split('\n').filter(s => s.trim()).map(line => {
+    const box = document.createElement('div');
+    box.className = 'worship';
+    const m = line.match(/^(.*?)\s+[:：]\s*(.*)$/);
+    if (m) {
+      const name = document.createElement('strong');
+      name.textContent = m[1];
+      box.append(name, m[2]);
+    } else {
+      box.textContent = line;
+    }
+    return box;
+  }));
+
+  const address = d['오시는 길'];
+  const q = encodeURIComponent(address);
+  $('address').textContent = address;
+  const mapUrl = 'https://maps.google.com/maps?q=' + q + '&output=embed';
+  if ($('map').getAttribute('src') !== mapUrl) $('map').src = mapUrl;
+  $('naver').href = 'https://map.naver.com/p/search/' + q;
+  $('kakao').href = 'https://map.kakao.com/link/search/' + q;
+}
+
+render(DEFAULT_DATA);
+
+if (API_URL) {
+  fetch(API_URL)
+    .then(res => res.json())
+    .then(data => render({ ...DEFAULT_DATA, ...data }))
+    .catch(err => console.error('시트 불러오기 실패:', err));
+}
+</script>
+</body>
+</html>
